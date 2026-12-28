@@ -1,0 +1,10 @@
+{
+  "kind": "evm_contracts",
+  "contracts": [
+    {
+      "contract": "TimeLockMerkleDropH01",
+      "constructorArgs": []
+    }
+  ],
+  "notes": "Contracts-only Sepolia launch of one standalone contract, TimeLockMerkleDropH01 (symbol TLMD01, totalSupply 0): Hour 01 of 24 in the Secret Santa (#simsanta) hourly Time-Lock Merkle Drop for cee.wtf. It is a non-token, non-pausable, non-upgradeable time-locked Merkle claim vault with no protocol token and no fees. It has no constructor and takes no constructor arguments, so deployment cannot revert on block.timestamp. All configuration is compiled in as constants: DROP_HOUR = 1, UNLOCK_AT = 1798653600 (2026-12-30T18:00:00Z), EXPIRES_AT = 1798740000 (2026-12-31T18:00:00Z, an exact 86400-second window), MERKLE_ROOT = 0xb63505643141017e44aaae2c90ac6a857adfed5f5f2f0fc8f10414237bb3cf96. claim(index, leaf, proof) reverts NotYetUnlocked before UNLOCK_AT, DropExpired at or after EXPIRES_AT, AlreadyClaimed for a used index and InvalidProof when OpenZeppelin MerkleProof.verify(proof, MERKLE_ROOT, leaf) fails; otherwise it marks the index in a packed bitmap, stores claimant, leaf and uint64 timestamp, and emits DropClaimed. A claim only records a submission and moves no assets; the proof covers the supplied leaf alone, so neither the index nor the caller is authenticated by it. Views: symbol, totalSupply, isWindowOpen, isClaimed, claimRecord, verifyLeaf. The only privileged function is sweepAfterExpiry(address payable to), guarded by ReentrancyGuard: it sends any optional native ETH balance to a non-zero recipient other than the contract, only when block.timestamp >= EXPIRES_AT and only for the owner. The owner is not a constructor argument and is not msg.sender (the factory): it is the compiled-in constant 0x293a101C65A367263141E0F354f1c6fCD190CEf3, the launch owner, and cannot be transferred or changed. Deployment sends no ETH and makes no initialization call."
+}
